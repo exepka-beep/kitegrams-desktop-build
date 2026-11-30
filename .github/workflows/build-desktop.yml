@@ -170,6 +170,14 @@ jobs:
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
 
+      - name: Move unique gifts into the in-app wallet.
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/patch_gift_wallet.py "$GITHUB_WORKSPACE/TBuild/$REPO_NAME"
+          grep -q 'MTPpayments_WithdrawStarGift' \
+            "$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/boxes/transfer_gift_box.cpp"
+
       - name: Fetch the server RSA key.
         shell: bash
         run: |
@@ -545,6 +553,14 @@ jobs:
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
+
+      - name: Move unique gifts into the in-app wallet.
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/patch_gift_wallet.py "$GITHUB_WORKSPACE/TBuild/$REPO_NAME"
+          grep -q 'MTPpayments_WithdrawStarGift' \
+            "$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/boxes/transfer_gift_box.cpp"
 
       - name: Fetch the server RSA key.
         shell: bash
