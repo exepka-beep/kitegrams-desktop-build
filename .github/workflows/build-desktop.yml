@@ -162,6 +162,14 @@ jobs:
             exit 1
           fi
 
+      - name: Keep the internal ledger balance authoritative.
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
+          python scripts/patch_wallet_balance.py "$SRC"
+          grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
+
       - name: Fetch the server RSA key.
         shell: bash
         run: |
@@ -529,6 +537,14 @@ jobs:
             echo "подозрительно мало файлов в overlay — ожидалось 13" >&2
             exit 1
           fi
+
+      - name: Keep the internal ledger balance authoritative.
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
+          python scripts/patch_wallet_balance.py "$SRC"
+          grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
 
       - name: Fetch the server RSA key.
         shell: bash
