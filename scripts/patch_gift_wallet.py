@@ -28,7 +28,7 @@ FIRST_NEW = """\t// KiteGrams: ask the server to move the gift into the in-app w
 \t// An empty tmp_password makes it issue the cloud-password challenge.
 \tsession->api().request(
 \t\tMTPpayments_WithdrawStarGift(
-\t\t\tMTP_boolTrue(),
+\t\t\tMTP_flags(MTPpayments_WithdrawStarGift::Flag::f_keep_on_profile),
 \t\t\tApi::InputSavedStarGiftId(giftId),
 \t\t\tQByteArray())
 \t).fail([=](const MTP::Error &error) {
@@ -49,7 +49,7 @@ SECOND_OLD = """\t\t\t\tusing ExportUrl = MTPpayments_StarGiftWithdrawalUrl;
 """
 SECOND_NEW = """\t\t\t\tsession->api().request(
 \t\t\t\t\tMTPpayments_WithdrawStarGift(
-\t\t\t\t\t\tMTP_boolTrue(),
+\t\t\t\t\t\tMTP_flags(MTPpayments_WithdrawStarGift::Flag::f_keep_on_profile),
 \t\t\t\t\t\tApi::InputSavedStarGiftId(giftId),
 \t\t\t\t\t\tresult.result)
 \t\t\t\t).done([=](const MTP_Bool &) {
