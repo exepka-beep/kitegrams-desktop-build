@@ -875,10 +875,16 @@ jobs:
         # Параллелизм — входной параметр. По умолчанию 1: даже два одновременно
         # компилируемых файла (qrc_emoji_*.cpp или обычные SourceFiles) упираются
         # в `error C1060: compiler is out of heap space` на 16 ГБ раннере.
-        # /Zm1000 увеличивает резерв памяти для precompiled headers: wallet_content.cpp
-        # и window_saved_windows.cpp ловили C1060 даже при --parallel 1.
+        # C1060 ("compiler is out of heap space") на 16 ГБ раннере при полном
+        # пересборе: правка api.tl инвалидирует ВСЕ сгенерированные MTP-файлы,
+        # и несколько cl.exe одновременно съедают всю память. Меры:
+        #   /Zm2000 — резерв под precompiled headers (было /Zm1000, не хватило);
+        #   /bigobj — больше секций в .obj для тяжёлых шаблонных TU;
+        #   CL_MPCount=1 — один cl.exe внутри проекта, даже если cmake просит
+        #     --parallel >1 (--parallel 1 уже стоит по умолчанию).
         run: |
-          set CL=/Zm1000
+          set CL=/Zm2000 /bigobj
+          set CL_MPCount=1
           cmake --build %TBUILD%\%REPO_NAME%\out --config ${{ inputs.build_type }} --parallel ${{ inputs.parallel }}
 
       - name: Locate the exe.

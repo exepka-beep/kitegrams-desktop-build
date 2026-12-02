@@ -68,7 +68,7 @@ SECOND_NEW = """\t\t\t\tsession->api().request(
 \t\t\t\t\t\tMTP_flags(MTPpayments_WithdrawStarGift::Flag::f_keep_on_profile),
 \t\t\t\t\t\tApi::InputSavedStarGiftId(giftId),
 \t\t\t\t\t\t""" + SRP_BYTES + """)
-\t\t\t\t).done([=](const MTP_Bool &) {
+\t\t\t\t).done([=] {
 \t\t\t\t\tshow->showToast(QString::fromUtf8("Gift moved to Wallet"));
 \t\t\t\t\twentToUrl();
 \t\t\t\t\tif (box) {
