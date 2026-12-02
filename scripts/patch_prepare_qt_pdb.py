@@ -27,6 +27,14 @@ import sys
 STALE = "-D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=ProgramDatabase"
 FORCE = re.compile(r"^[ \t]*-force-debug-info[ \t]*[\^\\][ \t]*\r?\n", re.M)
 
+CUSTODIAL_DEP = "depends:patches/wallet-engine.patch"
+CUSTODIAL_DEP_NEW = "depends:patches/wallet-engine.patch\ndepends:patches/wallet-engine-custodial.patch"
+CUSTODIAL_APPLY = "    git apply ../patches/wallet-engine.patch\n"
+CUSTODIAL_APPLY_NEW = (
+    "    git apply ../patches/wallet-engine.patch\n"
+    "    git apply ../patches/wallet-engine-custodial.patch\n"
+)
+
 
 def main() -> int:
     if len(sys.argv) != 2:
@@ -47,6 +55,20 @@ def main() -> int:
     if removed:
         changed = True
         print(f"убрано -force-debug-info: {removed}")
+
+    # The custodial send patch is a separate stage dependency. Listing it as
+    # a dependency changes the tdesktop_rust cache key, so a warm cache cannot
+    # keep the old static library built without the branch.
+    if "wallet-engine-custodial.patch" not in text:
+        count = text.count(CUSTODIAL_DEP)
+        if count != 2:
+            raise SystemExit(f"custodial dependency: expected 2 anchors, found {count}")
+        text = text.replace(CUSTODIAL_DEP, CUSTODIAL_DEP_NEW)
+        if text.count(CUSTODIAL_APPLY) != 1:
+            raise SystemExit("custodial apply: expected 1 anchor")
+        text = text.replace(CUSTODIAL_APPLY, CUSTODIAL_APPLY_NEW, 1)
+        changed = True
+        print("добавлен custodial-патч wallet-engine в prepare.py")
 
     if not changed:
         print("already patched")

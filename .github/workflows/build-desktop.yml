@@ -170,6 +170,17 @@ jobs:
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
 
+      - name: Provide the custodial wallet-engine patch.
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCHES="$LibrariesPath/patches"
+          mkdir -p "$PATCHES"
+          cp "$GITHUB_WORKSPACE/patches/wallet-engine-custodial.patch" \
+            "$PATCHES/wallet-engine-custodial.patch"
+          grep -q 'KiteGrams: custodial wallets have no BIP39' \
+            "$PATCHES/wallet-engine-custodial.patch"
+
       - name: Move unique gifts into the in-app wallet.
         shell: bash
         run: |
@@ -553,6 +564,17 @@ jobs:
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
+
+      - name: Provide the custodial wallet-engine patch.
+        shell: bash
+        run: |
+          set -euo pipefail
+          PATCHES="$LibrariesPath/patches"
+          mkdir -p "$PATCHES"
+          cp "$GITHUB_WORKSPACE/patches/wallet-engine-custodial.patch" \
+            "$PATCHES/wallet-engine-custodial.patch"
+          grep -q 'KiteGrams: custodial wallets have no BIP39' \
+            "$PATCHES/wallet-engine-custodial.patch"
 
       - name: Move unique gifts into the in-app wallet.
         shell: bash
