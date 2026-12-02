@@ -18,6 +18,22 @@ BOX = pathlib.Path("Telegram/SourceFiles/boxes/transfer_gift_box.cpp")
 SCHEME_ANCHOR = "payments.getStarGiftWithdrawalUrl#d06e93a8 stargift:InputSavedStarGift password:InputCheckPasswordSRP = payments.StarGiftWithdrawalUrl;\n"
 SCHEME_LINE = "payments.withdrawStarGift#ec2030ae flags:# keep_on_profile:flags.0?true stargift:InputSavedStarGift tmp_password:bytes = Bool;\n"
 
+INCLUDE_ANCHOR = '#include "apiwrap.h"\n'
+INCLUDE_NEW = '#include "apiwrap.h"\n#include "mtproto/details/mtproto_serialized_request.h"\n'
+
+# The server declares tmp_password as bytes, while the cloud-password result is
+# an MTPInputCheckPasswordSRP object. Serialize the TL object into those bytes.
+SRP_BYTES = """MTP_bytes([&] {
+\t\t\t\t\t\t\tconst auto serialized = MTP::details::SerializedRequest::Serialize(result.result);
+\t\t\t\t\t\t\tconstexpr auto offset = MTP::details::SerializedRequest::kMessageBodyPosition;
+\t\t\t\t\t\t\tconst auto count = serialized->size() - offset;
+\t\t\t\t\t\t\tQByteArray passwordBytes;
+\t\t\t\t\t\t\tpasswordBytes.append(
+\t\t\t\t\t\t\t\treinterpret_cast<const char*>(serialized->constData() + offset),
+\t\t\t\t\t\t\t\tint(count * sizeof(mtpPrime)));
+\t\t\t\t\t\t\treturn passwordBytes;
+\t\t\t\t\t\t}())"""
+
 FIRST_OLD = """\tsession->api().request(
 \t\tMTPpayments_GetStarGiftWithdrawalUrl(
 \t\t\tApi::InputSavedStarGiftId(giftId),
@@ -30,7 +46,7 @@ FIRST_NEW = """\t// KiteGrams: ask the server to move the gift into the in-app w
 \t\tMTPpayments_WithdrawStarGift(
 \t\t\tMTP_flags(MTPpayments_WithdrawStarGift::Flag::f_keep_on_profile),
 \t\t\tApi::InputSavedStarGiftId(giftId),
-\t\t\tQByteArray())
+\t\t\tMTP_bytes())
 \t).fail([=](const MTP::Error &error) {
 """
 
@@ -51,7 +67,7 @@ SECOND_NEW = """\t\t\t\tsession->api().request(
 \t\t\t\t\tMTPpayments_WithdrawStarGift(
 \t\t\t\t\t\tMTP_flags(MTPpayments_WithdrawStarGift::Flag::f_keep_on_profile),
 \t\t\t\t\t\tApi::InputSavedStarGiftId(giftId),
-\t\t\t\t\t\tresult.result)
+\t\t\t\t\t\t""" + SRP_BYTES + """)
 \t\t\t\t).done([=](const MTP_Bool &) {
 \t\t\t\t\tshow->showToast(QString::fromUtf8("Gift moved to Wallet"));
 \t\t\t\t\twentToUrl();
@@ -88,6 +104,7 @@ def main() -> None:
     if "MTPpayments_WithdrawStarGift" in source:
         print("gift wallet: dialog already patched")
         return
+    source = replace_once(source, INCLUDE_ANCHOR, INCLUDE_NEW, "serialized request include")
     source = replace_once(source, FIRST_OLD, FIRST_NEW, "password probe")
     source = replace_once(source, SECOND_OLD, SECOND_NEW, "password submit")
     source = replace_once(source, LABEL_OLD, LABEL_NEW, "row label")
