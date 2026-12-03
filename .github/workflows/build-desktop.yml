@@ -170,6 +170,14 @@ jobs:
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
 
+      - name: Skip toncenter fee preview for ledger transfers.
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
+          python scripts/patch_wallet_zero_fee.py "$SRC"
+          grep -q 'KiteGrams: telesrv debits its internal ledger' "$SRC"
+
       - name: Enable wallet-card NFT stickers.
         shell: bash
         run: |
@@ -574,6 +582,14 @@ jobs:
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
+
+      - name: Skip toncenter fee preview for ledger transfers.
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
+          python scripts/patch_wallet_zero_fee.py "$SRC"
+          grep -q 'KiteGrams: telesrv debits its internal ledger' "$SRC"
 
       - name: Enable wallet-card NFT stickers.
         shell: bash
