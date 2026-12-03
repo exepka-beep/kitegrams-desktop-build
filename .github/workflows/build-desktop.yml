@@ -170,6 +170,14 @@ jobs:
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
 
+      - name: Enable wallet-card NFT stickers.
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/patch_wallet_card_stickers.py "$GITHUB_WORKSPACE/TBuild/$REPO_NAME"
+          grep -q 'wallet.setCardStickers' \
+            "$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/mtproto/scheme/api.tl"
+
       - name: Provide the custodial wallet-engine patch.
         shell: bash
         run: |
@@ -566,6 +574,14 @@ jobs:
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
+
+      - name: Enable wallet-card NFT stickers.
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/patch_wallet_card_stickers.py "$GITHUB_WORKSPACE/TBuild/$REPO_NAME"
+          grep -q 'wallet.setCardStickers' \
+            "$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/mtproto/scheme/api.tl"
 
       - name: Provide the custodial wallet-engine patch.
         shell: bash
