@@ -178,8 +178,10 @@ jobs:
           mkdir -p "$PATCHES"
           cp "$GITHUB_WORKSPACE/patches/wallet-engine-custodial.patch" \
             "$PATCHES/wallet-engine-custodial.patch"
+          cp "$GITHUB_WORKSPACE/scripts/patch_wallet_custodial.py" \
+            "$PATCHES/patch_wallet_custodial.py"
           grep -q 'KiteGrams: custodial wallets have no BIP39' \
-            "$PATCHES/wallet-engine-custodial.patch"
+            "$PATCHES/patch_wallet_custodial.py"
 
       - name: Move unique gifts into the in-app wallet.
         shell: bash
@@ -573,8 +575,10 @@ jobs:
           mkdir -p "$PATCHES"
           cp "$GITHUB_WORKSPACE/patches/wallet-engine-custodial.patch" \
             "$PATCHES/wallet-engine-custodial.patch"
+          cp "$GITHUB_WORKSPACE/scripts/patch_wallet_custodial.py" \
+            "$PATCHES/patch_wallet_custodial.py"
           grep -q 'KiteGrams: custodial wallets have no BIP39' \
-            "$PATCHES/wallet-engine-custodial.patch"
+            "$PATCHES/patch_wallet_custodial.py"
 
       - name: Move unique gifts into the in-app wallet.
         shell: bash

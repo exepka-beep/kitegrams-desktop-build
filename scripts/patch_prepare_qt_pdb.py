@@ -28,12 +28,25 @@ STALE = "-D CMAKE_MSVC_DEBUG_INFORMATION_FORMAT=ProgramDatabase"
 FORCE = re.compile(r"^[ \t]*-force-debug-info[ \t]*[\^\\][ \t]*\r?\n", re.M)
 
 CUSTODIAL_DEP = "depends:patches/wallet-engine.patch"
-CUSTODIAL_DEP_NEW = "depends:patches/wallet-engine.patch\ndepends:patches/wallet-engine-custodial.patch"
-CUSTODIAL_APPLY = "    git apply ../patches/wallet-engine.patch\n"
-CUSTODIAL_APPLY_NEW = (
+CUSTODIAL_DEP_OLD = (
+    "depends:patches/wallet-engine.patch\n"
+    "depends:patches/wallet-engine-custodial.patch"
+)
+CUSTODIAL_DEP_NEW = (
+    "depends:patches/wallet-engine.patch\n"
+    "depends:patches/wallet-engine-custodial.patch\n"
+    "depends:patches/patch_wallet_custodial.py"
+)
+CUSTODIAL_APPLY_BASE = "    git apply ../patches/wallet-engine.patch\n"
+CUSTODIAL_APPLY_OLD = (
     "    git apply ../patches/wallet-engine.patch\n"
     "    git apply ../patches/wallet-engine-custodial.patch\n"
 )
+CUSTODIAL_APPLY_NEW = (
+    "    git apply ../patches/wallet-engine.patch\n"
+    "    python ../patches/patch_wallet_custodial.py .\n"
+)
+CUSTODIAL_SCRIPT_CALL = "python ../patches/patch_wallet_custodial.py ."
 
 
 def main() -> int:
@@ -56,17 +69,27 @@ def main() -> int:
         changed = True
         print(f"убрано -force-debug-info: {removed}")
 
-    # The custodial send patch is a separate stage dependency. Listing it as
-    # a dependency changes the tdesktop_rust cache key, so a warm cache cannot
-    # keep the old static library built without the branch.
-    if "wallet-engine-custodial.patch" not in text:
-        count = text.count(CUSTODIAL_DEP)
-        if count != 2:
-            raise SystemExit(f"custodial dependency: expected 2 anchors, found {count}")
-        text = text.replace(CUSTODIAL_DEP, CUSTODIAL_DEP_NEW)
-        if text.count(CUSTODIAL_APPLY) != 1:
+    # The custodial send patch is a separate stage dependency. Listing it and
+    # its applier as dependencies changes the tdesktop_rust cache key, so a warm
+    # cache cannot keep the old static library built without the branch.
+    if CUSTODIAL_SCRIPT_CALL not in text:
+        if CUSTODIAL_DEP_OLD in text:
+            count = text.count(CUSTODIAL_DEP_OLD)
+            if count != 2:
+                raise SystemExit(f"custodial dependency: expected 2 anchors, found {count}")
+            text = text.replace(CUSTODIAL_DEP_OLD, CUSTODIAL_DEP_NEW)
+        else:
+            count = text.count(CUSTODIAL_DEP)
+            if count != 2:
+                raise SystemExit(f"custodial dependency: expected 2 anchors, found {count}")
+            text = text.replace(CUSTODIAL_DEP, CUSTODIAL_DEP_NEW)
+
+        if CUSTODIAL_APPLY_OLD in text:
+            text = text.replace(CUSTODIAL_APPLY_OLD, CUSTODIAL_APPLY_NEW, 1)
+        elif text.count(CUSTODIAL_APPLY_BASE) == 1:
+            text = text.replace(CUSTODIAL_APPLY_BASE, CUSTODIAL_APPLY_NEW, 1)
+        else:
             raise SystemExit("custodial apply: expected 1 anchor")
-        text = text.replace(CUSTODIAL_APPLY, CUSTODIAL_APPLY_NEW, 1)
         changed = True
         print("добавлен custodial-патч wallet-engine в prepare.py")
 
