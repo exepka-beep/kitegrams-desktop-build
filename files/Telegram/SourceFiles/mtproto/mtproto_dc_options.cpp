@@ -29,11 +29,11 @@ struct BuiltInDc {
 };
 
 const BuiltInDc kBuiltInDcs[] = {
-	{ 1, "2.26.81.165", 2398 },
-	{ 2, "2.26.81.165", 2398 },
-	{ 3, "2.26.81.165", 2398 },
-	{ 4, "2.26.81.165", 2398 },
-	{ 5, "2.26.81.165", 2398 },
+	{ 1, "2.26.81.72", 2398 },
+	{ 2, "2.26.81.72", 2398 },
+	{ 3, "2.26.81.72", 2398 },
+	{ 4, "2.26.81.72", 2398 },
+	{ 5, "2.26.81.72", 2398 },
 };
 
 const BuiltInDc kBuiltInDcsIPv6[] = {
@@ -45,9 +45,9 @@ const BuiltInDc kBuiltInDcsIPv6[] = {
 };
 
 const BuiltInDc kBuiltInDcsTest[] = {
-	{ 1, "2.26.81.165", 2398 },
-	{ 2, "2.26.81.165", 2398 },
-	{ 3, "2.26.81.165", 2398 }
+	{ 1, "2.26.81.72", 2398 },
+	{ 2, "2.26.81.72", 2398 },
+	{ 3, "2.26.81.72", 2398 }
 };
 
 const BuiltInDc kBuiltInDcsIPv6Test[] = {
@@ -180,7 +180,7 @@ void DcOptions::constructFromBuiltIn() {
 			).arg(entry.port));
 	}
 
-	// KiteGrams: у нашего сервера нет IPv6-адреса, поэтому таблица IPv6
+	// KlifGram: у нашего сервера нет IPv6-адреса, поэтому таблица IPv6
 	// намеренно пуста — иначе клиент ходил бы на DC Telegram по IPv6.
 	const auto listv6 = isTestMode()
 		? gsl::make_span(kBuiltInDcsIPv6Test)

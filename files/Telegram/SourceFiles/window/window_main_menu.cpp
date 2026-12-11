@@ -388,8 +388,8 @@ MainMenu::MainMenu(
 	parentResized();
 
 	_telegram->setMarkedText(tr::link(
-		u"KiteGrams Desktop"_q,
-		u"http://kitegrams.duckdns.org"_q));
+		u"KlifGram Desktop"_q,
+		u"http://klifgram.duckdns.org"_q));
 	_telegram->setLinksTrusted();
 	// The canary version is too long for the "Version {version}" form.
 	_version->setMarkedText(

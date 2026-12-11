@@ -60,11 +60,11 @@ BEGIN
     BEGIN
         BLOCK "040904b0"
         BEGIN
-            VALUE "CompanyName", "KiteGrams"
-            VALUE "FileDescription", "KiteGrams Desktop"
+            VALUE "CompanyName", "KlifGram"
+            VALUE "FileDescription", "KlifGram Desktop"
             VALUE "FileVersion", "7.3.1.0"
             VALUE "LegalCopyright", "Copyright (C) 2014-2026"
-            VALUE "ProductName", "KiteGrams Desktop"
+            VALUE "ProductName", "KlifGram Desktop"
             VALUE "ProductVersion", "7.3.1.0"
         END
     END

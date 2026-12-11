@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Report a zero transfer fee for KiteGrams' internal-ledger wallet.
+"""Report a zero transfer fee for KlifGram' internal-ledger wallet.
 
 The stock desktop wallet calls engine preview_send/toncenter to price every
 transfer. telesrv does not broadcast TON and its custodial addresses have no
@@ -15,7 +15,7 @@ CALLBACK_OLD = """\t\t.operationId = transfersCollectible ? NewRecordId() : std:
 \t\t.feeOnly = isPrivate && !keyed,
 """
 CALLBACK_NEW = """\t\t.operationId = transfersCollectible ? NewRecordId() : std::string(),
-\t\t.done = nullptr, // KiteGrams: the zero-fee path below owns the callback.
+\t\t.done = nullptr, // KlifGram: the zero-fee path below owns the callback.
 \t\t.feeOnly = isPrivate && !keyed,
 """
 
@@ -26,7 +26,7 @@ ENQUEUE_OLD = """\t\trequest.args.amountNano = kCollectibleTransferAttachedNanos
 """
 ENQUEUE_NEW = """\t\trequest.args.amountNano = kCollectibleTransferAttachedNanos;
 \t}
-\t// KiteGrams: telesrv debits its internal ledger and charges no TON fee.
+\t// KlifGram: telesrv debits its internal ledger and charges no TON fee.
 \t// preview_send/toncenter has no state for these custodial addresses and
 \t// used to fail before the ledger RPC could move any GRAM.
 \tif (done) {
@@ -42,7 +42,7 @@ def main() -> None:
         raise SystemExit("usage: patch_wallet_zero_fee.py <wallet_session.cpp>")
     path = Path(sys.argv[1])
     text = path.read_text(encoding="utf-8")
-    if "KiteGrams: telesrv debits its internal ledger" in text:
+    if "KlifGram: telesrv debits its internal ledger" in text:
         print("desktop zero-fee patch already applied")
         return
     for old, label in ((CALLBACK_OLD, "done callback"), (ENQUEUE_OLD, "enqueuePreview")):

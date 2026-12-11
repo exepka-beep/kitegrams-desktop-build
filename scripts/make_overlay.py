@@ -1,4 +1,4 @@
-"""Собрать overlay KiteGrams для десктопного клиента на базе gramsrv-tdesktop.
+"""Собрать overlay KlifGram для десктопного клиента на базе gramsrv-tdesktop.
 
 Откуда берётся база
 -------------------
@@ -17,7 +17,7 @@
 3. Кладёт изменённые файлы в `files/` зеркально путям внутри репозитория.
 
 В CI эти файлы просто копируются поверх свежего клона базы (шаг
-`Apply the KiteGrams overlay`), ровно как в Android- и iOS-конвейерах.
+`Apply the KlifGram overlay`), ровно как в Android- и iOS-конвейерах.
 
 Почему overlay целиком, а не `git apply`
 ----------------------------------------
@@ -55,9 +55,9 @@ DEFAULT_SRC = os.path.normpath(os.path.join(HERE, "..", "..", "_tdesktop_src"))
 # в `.github/workflows/build-desktop.yml` — иначе якоря ниже разъедутся.
 BASE_REF = "270f160c6e5289a33a75b4e1290103fc1cecdd60"
 
-SERVER_HOST = "2.26.81.165"
+SERVER_HOST = "2.26.81.72"
 SERVER_PORT = 2398
-PUBLIC_BASE_URL = "http://kitegrams.duckdns.org"
+PUBLIC_BASE_URL = "http://klifgram.duckdns.org"
 
 # Правки. Каждый `old` обязан встречаться в файле РОВНО ОДИН РАЗ: скрипт падает
 # и на нуле, и на двух совпадениях. Иначе правка либо не применится, либо
@@ -68,18 +68,18 @@ PATCHES = [
     #
     # `core/version.h` — то место, откуда tdesktop берёт и заголовок окна, и имя
     # папки в %APPDATA% (`platform/win/specific_win.cpp:psAppDataPath()` собирает
-    # путь как APPDATA + AppName). Одна правка даёт сразу и «KiteGrams Desktop» в
+    # путь как APPDATA + AppName). Одна правка даёт сразу и «KlifGram Desktop» в
     # интерфейсе, и отдельный каталог данных, то есть отсутствие конфликта с
     # установленным официальным Telegram.
     (
         "Telegram/SourceFiles/core/version.h",
         'constexpr auto AppNameOld = "Telegram Win (Unofficial)"_cs;',
-        'constexpr auto AppNameOld = "KiteGrams Win (Unofficial)"_cs;',
+        'constexpr auto AppNameOld = "KlifGram Win (Unofficial)"_cs;',
     ),
     (
         "Telegram/SourceFiles/core/version.h",
         'constexpr auto AppName = "Telegram Desktop"_cs;',
-        'constexpr auto AppName = "KiteGrams Desktop"_cs;',
+        'constexpr auto AppName = "KlifGram Desktop"_cs;',
     ),
     # AppFile — имя ярлыка автозапуска в %APPDATA%\...\Startup. Официальный
     # Telegram кладёт туда Telegram.lnk; с общим именем два клиента затирали бы
@@ -87,7 +87,7 @@ PATCHES = [
     (
         "Telegram/SourceFiles/core/version.h",
         'constexpr auto AppFile = "Telegram"_cs;',
-        'constexpr auto AppFile = "KiteGrams"_cs;',
+        'constexpr auto AppFile = "KlifGram"_cs;',
     ),
 
     # --- 2. ApplicationName: Qt-имя приложения --------------------------------
@@ -97,7 +97,7 @@ PATCHES = [
     (
         "Telegram/SourceFiles/core/launcher.cpp",
         '\tQApplication::setApplicationName(u"TelegramDesktop"_q);',
-        '\tQApplication::setApplicationName(u"KiteGramsDesktop"_q);',
+        '\tQApplication::setApplicationName(u"KlifGramDesktop"_q);',
     ),
 
     # --- 3. Windows: AppUserModelID и ярлыки ----------------------------------
@@ -109,17 +109,17 @@ PATCHES = [
     (
         "Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp",
         'const WCHAR AppUserModelIdBase[] = L"Telegram.TelegramDesktop.Store";',
-        'const WCHAR AppUserModelIdBase[] = L"KiteGrams.KiteGramsDesktop.Store";',
+        'const WCHAR AppUserModelIdBase[] = L"KlifGram.KlifGramDesktop.Store";',
     ),
     (
         "Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp",
         'const WCHAR AppUserModelIdBase[] = L"Telegram.TelegramDesktop";',
-        'const WCHAR AppUserModelIdBase[] = L"KiteGrams.KiteGramsDesktop";',
+        'const WCHAR AppUserModelIdBase[] = L"KlifGram.KlifGramDesktop";',
     ),
     (
         "Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp",
         '\tQString path = systemShortcutPath() + u"Telegram.lnk"_q;',
-        '\tQString path = systemShortcutPath() + u"KiteGrams.lnk"_q;',
+        '\tQString path = systemShortcutPath() + u"KlifGram.lnk"_q;',
     ),
     (
         "Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp",
@@ -127,49 +127,49 @@ PATCHES = [
         '\tconst auto old = u"Telegram Win (Unofficial)/Telegram.lnk"_q;\n'
         '\treturn validateShortcutAt(path + installed)\n'
         '\t\t|| validateShortcutAt(path + old);',
-        '\t// KiteGrams: единственный ярлык, который нас интересует, — наш.\n'
+        '\t// KlifGram: единственный ярлык, который нас интересует, — наш.\n'
         '\t// Наследные пути официального Telegram намеренно не проверяются:\n'
         '\t// чужой установленный клиент не должен считаться нашей установкой.\n'
-        '\tconst auto installed = u"KiteGrams Desktop/KiteGrams.lnk"_q;\n'
+        '\tconst auto installed = u"KlifGram Desktop/KlifGram.lnk"_q;\n'
         '\treturn validateShortcutAt(path + installed);',
     ),
     (
         "Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp",
         '\t\tpath += u"TelegramAlpha.lnk"_q;',
-        '\t\tpath += u"KiteGramsAlpha.lnk"_q;',
+        '\t\tpath += u"KlifGramAlpha.lnk"_q;',
     ),
     (
         "Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp",
         '\t\tpath += u"Telegram.lnk"_q;',
-        '\t\tpath += u"KiteGrams.lnk"_q;',
+        '\t\tpath += u"KlifGram.lnk"_q;',
     ),
 
     # --- 4. Ресурсы exe: то, что видно в «Свойствах файла» --------------------
     (
         "Telegram/Resources/winrc/Telegram.rc",
         '            VALUE "CompanyName", "Telegram FZ-LLC"',
-        '            VALUE "CompanyName", "KiteGrams"',
+        '            VALUE "CompanyName", "KlifGram"',
     ),
     (
         "Telegram/Resources/winrc/Telegram.rc",
         '            VALUE "FileDescription", "Telegram Desktop"',
-        '            VALUE "FileDescription", "KiteGrams Desktop"',
+        '            VALUE "FileDescription", "KlifGram Desktop"',
     ),
     (
         "Telegram/Resources/winrc/Telegram.rc",
         '            VALUE "ProductName", "Telegram Desktop"',
-        '            VALUE "ProductName", "KiteGrams Desktop"',
+        '            VALUE "ProductName", "KlifGram Desktop"',
     ),
 
     # --- 5. Имя exe ----------------------------------------------------------
     #
     # `output_name` задаёт OUTPUT_NAME цели Telegram, то есть имя файла. Нам
-    # нужен KiteGrams.exe: он не конфликтует с Telegram.exe, и его находит
+    # нужен KlifGram.exe: он не конфликтует с Telegram.exe, и его находит
     # шаг `Locate the exe`.
     (
         "Telegram/CMakeLists.txt",
         '    set(output_name "Telegram")',
-        '    set(output_name "KiteGrams")',
+        '    set(output_name "KlifGram")',
     ),
 
     # --- 6. Адрес сервера ----------------------------------------------------
@@ -224,7 +224,7 @@ PATCHES = [
         '\tconst auto listv6 = isTestMode()\n'
         '\t\t? gsl::make_span(kBuiltInDcsIPv6Test)\n'
         '\t\t: gsl::make_span(kBuiltInDcsIPv6).subspan(0);',
-        '\t// KiteGrams: у нашего сервера нет IPv6-адреса, поэтому таблица IPv6\n'
+        '\t// KlifGram: у нашего сервера нет IPv6-адреса, поэтому таблица IPv6\n'
         '\t// намеренно пуста — иначе клиент ходил бы на DC Telegram по IPv6.\n'
         '\tconst auto listv6 = isTestMode()\n'
         '\t\t? gsl::make_span(kBuiltInDcsIPv6Test)\n'
@@ -250,22 +250,22 @@ PATCHES = [
     (
         "Telegram/SourceFiles/boxes/about_box.cpp",
         '\tbox->setTitle(u"Telegram Desktop"_q);',
-        '\tbox->setTitle(u"KiteGrams Desktop"_q);',
+        '\tbox->setTitle(u"KlifGram Desktop"_q);',
     ),
     (
         "Telegram/SourceFiles/intro/intro_start.cpp",
         '\tsetTitleText(rpl::single(u"Telegram Desktop"_q));',
-        '\tsetTitleText(rpl::single(u"KiteGrams Desktop"_q));',
+        '\tsetTitleText(rpl::single(u"KlifGram Desktop"_q));',
     ),
     (
         "Telegram/SourceFiles/settings/sections/settings_notifications.cpp",
         '\t\tauto notifyTitle = st::msgNameFont->elided(u"Telegram Desktop"_q, rectForName.width());',
-        '\t\tauto notifyTitle = st::msgNameFont->elided(u"KiteGrams Desktop"_q, rectForName.width());',
+        '\t\tauto notifyTitle = st::msgNameFont->elided(u"KlifGram Desktop"_q, rectForName.width());',
     ),
     (
         "Telegram/SourceFiles/window/notifications_manager_default.cpp",
         '\t\t\t? TextWithEntities{ u"Telegram Desktop"_q }',
-        '\t\t\t? TextWithEntities{ u"KiteGrams Desktop"_q }',
+        '\t\t\t? TextWithEntities{ u"KlifGram Desktop"_q }',
     ),
     (
         "Telegram/SourceFiles/window/window_main_menu.cpp",
@@ -273,7 +273,7 @@ PATCHES = [
         '\t\tu"Telegram Desktop"_q,\n'
         '\t\tu"https://desktop.telegram.org"_q));',
         '\t_telegram->setMarkedText(tr::link(\n'
-        '\t\tu"KiteGrams Desktop"_q,\n'
+        '\t\tu"KlifGram Desktop"_q,\n'
         '\t\tu"' + PUBLIC_BASE_URL + '"_q));',
     ),
 
@@ -282,7 +282,7 @@ PATCHES = [
         "Telegram/Resources/langs/lang.strings",
         '"lng_intro_about" = "Welcome to the official Telegram Desktop app.\\n'
         'It\'s fast and secure.";',
-        '"lng_intro_about" = "Welcome to KiteGrams.\\n'
+        '"lng_intro_about" = "Welcome to KlifGram.\\n'
         'It\'s fast and secure.";',
     ),
 ]
@@ -290,12 +290,12 @@ PATCHES = [
 # Что обязано остаться в overlay после сборки — по одному маркеру на смысл.
 MARKERS = [
     ("бренд в version.h", "Telegram/SourceFiles/core/version.h",
-     'constexpr auto AppName = "KiteGrams Desktop"_cs;'),
-    ("имя exe", "Telegram/CMakeLists.txt", 'set(output_name "KiteGrams")'),
+     'constexpr auto AppName = "KlifGram Desktop"_cs;'),
+    ("имя exe", "Telegram/CMakeLists.txt", 'set(output_name "KlifGram")'),
     ("адрес DC", "Telegram/SourceFiles/mtproto/mtproto_dc_options.cpp",
      '"' + SERVER_HOST + '", ' + str(SERVER_PORT)),
     ("AUMID", "Telegram/SourceFiles/platform/win/windows_app_user_model_id.cpp",
-     'L"KiteGrams.KiteGramsDesktop"'),
+     'L"KlifGram.KlifGramDesktop"'),
     ("без официального автообновления", "Telegram/SourceFiles/storage/localstorage.cpp",
      'AutoupdatePrefix("' + PUBLIC_BASE_URL + '")'),
 ]

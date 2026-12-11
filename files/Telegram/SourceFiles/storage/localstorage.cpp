@@ -555,7 +555,7 @@ const QString &readAutoupdatePrefixRaw() {
 			return AutoupdatePrefix(value);
 		}
 	}
-	return AutoupdatePrefix("http://kitegrams.duckdns.org");
+	return AutoupdatePrefix("http://klifgram.duckdns.org");
 }
 
 void writeAutoupdatePrefix(const QString &prefix) {

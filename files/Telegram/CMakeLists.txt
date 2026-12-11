@@ -2596,7 +2596,7 @@ else()
         set(bundle_identifier "com.tdesktop.Telegram")
     endif()
     set(bundle_entitlements "Telegram.entitlements")
-    set(output_name "KiteGrams")
+    set(output_name "KlifGram")
 endif()
 
 if (CMAKE_GENERATOR STREQUAL Xcode)

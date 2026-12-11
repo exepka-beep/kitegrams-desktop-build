@@ -6,7 +6,7 @@
 
 Сервер отдаёт:
 
-    {"dc_id": 2, "name": "ShapitoGram", "has_icon": false,
+    {"dc_id": 2, "name": "KlifGram", "has_icon": false,
      "rsa_public_key_pem": "-----BEGIN RSA PUBLIC KEY-----\\n...",
      "description": "..."}
 

@@ -15,7 +15,7 @@
      /// Workflow failures return a typed send error. The same bounded diagnostic
      /// is published in `snapshot().send.error_message`.
      pub async fn send(&self, request: SendRequest) -> Result<SendResult, WalletClientError> {
-+        // KiteGrams: custodial wallets have no BIP39/TON mnemonic, so the
++        // KlifGram: custodial wallets have no BIP39/TON mnemonic, so the
 +        // stock signing path can never read a protected secret. preview_send
 +        // builds the same message with a fake signature without touching the
 +        // secret; the real debit is applied by the wallet.sendTransfer RPC

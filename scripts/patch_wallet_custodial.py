@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Let the desktop wallet spend KiteGrams' custodial ledger without a mnemonic.
+"""Let the desktop wallet spend KlifGram' custodial ledger without a mnemonic.
 
 telesrv derives the wallet key on the server. The stock wallet-engine `send()`
 reads `config.local_secret_ref` first and fails with LocalSigningUnavailable,
@@ -18,7 +18,7 @@ import pathlib
 import re
 import sys
 
-MARKER = "KiteGrams: custodial wallets have no BIP39/TON mnemonic"
+MARKER = "KlifGram: custodial wallets have no BIP39/TON mnemonic"
 
 SIGNATURE = re.compile(
     r"^(?P<indent>[ \t]*)pub async fn send\(&self, request: SendRequest\)"
@@ -26,7 +26,7 @@ SIGNATURE = re.compile(
     re.M,
 )
 
-CUSTODIAL_BRANCH = """        // KiteGrams: custodial wallets have no BIP39/TON mnemonic, so the
+CUSTODIAL_BRANCH = """        // KlifGram: custodial wallets have no BIP39/TON mnemonic, so the
         // stock signing path can never read a protected secret. preview_send
         // builds the same message with a fake signature without touching the
         // secret; the real debit is applied by the wallet.sendTransfer RPC

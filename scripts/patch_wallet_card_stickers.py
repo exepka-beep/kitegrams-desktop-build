@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Enable wallet-card NFT stickers in the older KiteGrams desktop base.
+"""Enable wallet-card NFT stickers in the older KlifGram desktop base.
 
 telesrv already implements wallet.setCardStickers and projects wallet.Card into
 userFull. This patch adds the missing TL constructors and a minimal desktop UI:
@@ -12,7 +12,7 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
-MARKER = "KiteGrams: wallet card stickers"
+MARKER = "KlifGram: wallet card stickers"
 
 
 def replace_once(source: str, old: str, new: str, label: str) -> str:
@@ -36,7 +36,7 @@ def patch_api_tl(root: pathlib.Path) -> None:
         return
 
     anchor = "wallet.nftItems#794d486f"
-    types = """// KiteGrams: wallet card stickers.
+    types = """// KlifGram: wallet card stickers.
 inputWalletCardSticker#57df45a7 coordinates:MediaAreaCoordinates nft_address:string = InputWalletCardSticker;
 wallet.cardSticker#f3010cba coordinates:MediaAreaCoordinates nft:wallet.NftItem = wallet.CardSticker;
 wallet.card#8ed043b1 flags:# stickers:flags.0?Vector<wallet.CardSticker> bg_nft_item:flags.1?wallet.NftItem address:string balance:long = wallet.Card;
@@ -47,7 +47,7 @@ wallet.card#8ed043b1 flags:# stickers:flags.0?Vector<wallet.CardSticker> bg_nft_
     method = "wallet.setCardStickers#68509ac flags:# stickers:Vector<InputWalletCardSticker> bg_nft_address:flags.0?string = wallet.Card;\n"
     source = append_before(source, anchor, method, "api.tl method")
 
-    source = source.replace("// KiteGrams: wallet card stickers.", "// " + MARKER + ".", 1)
+    source = source.replace("// KlifGram: wallet card stickers.", "// " + MARKER + ".", 1)
     path.write_text(source, encoding="utf-8", newline="\n")
     print("card stickers: api.tl patched")
 
@@ -59,7 +59,7 @@ def patch_session_h(root: pathlib.Path) -> None:
         return
 
     anchor = "\t[[nodiscard]] rpl::producer<> collectiblesUpdates() const;\n"
-    methods = """\t// KiteGrams: wallet card stickers.\n
+    methods = """\t// KlifGram: wallet card stickers.\n
 \tvoid toggleCardSticker(const QString &address, Fn<void(bool)> done = nullptr);
 \t[[nodiscard]] const std::vector<QString> &cardStickerAddresses() const;
 \t[[nodiscard]] rpl::producer<> cardStickerUpdates() const;
@@ -67,7 +67,7 @@ def patch_session_h(root: pathlib.Path) -> None:
     source = replace_once(source, anchor, anchor + methods, "session header methods")
 
     anchor = "\tstd::vector<Gram::NftItem> _collectibles;\n"
-    members = """\t// KiteGrams: wallet card stickers.\n
+    members = """\t// KlifGram: wallet card stickers.\n
 \tstd::vector<QString> _cardStickerAddresses;
 \trpl::event_stream<> _cardStickerUpdates;
 """
@@ -82,7 +82,7 @@ def patch_session_cpp(root: pathlib.Path) -> None:
     if MARKER in source:
         return
 
-    impl = """// KiteGrams: wallet card stickers.
+    impl = """// KlifGram: wallet card stickers.
 void Session::toggleCardSticker(const QString &address, Fn<void(bool)> done) {
 \tif (address.isEmpty()) {
 \t\tif (done) {
@@ -149,7 +149,7 @@ def patch_collectibles(root: pathlib.Path) -> None:
         return
 
     anchor = "\tAddCollectibleActions(box, show, media, item, sellUrl);\n"
-    button = """\t// KiteGrams: wallet card stickers.\n
+    button = """\t// KlifGram: wallet card stickers.\n
 \tconst auto cardButton = box->addRow(
 \t\tobject_ptr<CollectibleActionButton>(
 \t\t\tbox,
@@ -176,7 +176,7 @@ def patch_content(root: pathlib.Path) -> None:
     anchor = "\tstd::unique_ptr<CardAngle> _angle;\n\n};"
     members = """\tstd::unique_ptr<CardAngle> _angle;
 
-\t// KiteGrams: wallet card stickers.
+\t// KlifGram: wallet card stickers.
 \tstd::shared_ptr<CollectibleMedia> _stickerMedia;
 \tstd::vector<QString> _stickerAddresses;
 
@@ -195,7 +195,7 @@ def patch_content(root: pathlib.Path) -> None:
 
     # Card method definition.
     anchor = "void Card::invalidateCache() {\n"
-    definition = """// KiteGrams: wallet card stickers.
+    definition = """// KlifGram: wallet card stickers.
 void Card::setStickers(
 \t\tstd::shared_ptr<CollectibleMedia> media,
 \t\tstd::vector<QString> addresses) {
@@ -210,7 +210,7 @@ void Card::setStickers(
 
     # Paint stickers on the card.
     anchor = "\t_background.paint(p, QRect(QPoint(), size), angle);\n"
-    painting = """\t// KiteGrams: wallet card stickers.\n
+    painting = """\t// KlifGram: wallet card stickers.\n
 \tif (_stickerMedia && !_stickerAddresses.empty()) {
 \t\tconst auto side = st::walletCardRadius * 2;
 \t\tauto x = st::walletCardContentLeft;
@@ -235,7 +235,7 @@ void Card::setStickers(
     # Content owns the media object used by both the list and the card.
     anchor = "\tUi::AbstractButton *_cardButton = nullptr;\n"
     member = """\tUi::AbstractButton *_cardButton = nullptr;
-\t// KiteGrams: wallet card stickers.
+\t// KlifGram: wallet card stickers.
 \tstd::shared_ptr<CollectibleMedia> _cardStickerMedia;
 """
     source = replace_once(source, anchor, member, "Content media member")
@@ -252,7 +252,7 @@ void Card::setStickers(
 
     anchor = "\t_card->followCursor();\n"
     wiring = """\t_card->followCursor();
-\t// KiteGrams: wallet card stickers.
+\t// KlifGram: wallet card stickers.
 \tconst auto walletStickers = &_show->session().wallet();
 \tconst auto applyStickers = [=] {
 \t\t_card->setStickers(

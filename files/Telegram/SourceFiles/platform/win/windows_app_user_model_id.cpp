@@ -26,9 +26,9 @@ const PROPERTYKEY pkey_AppUserModel_StartPinOption = { { 0x9F4C2855, 0x9F79, 0x4
 const PROPERTYKEY pkey_AppUserModel_ToastActivator = { { 0x9F4C2855, 0x9F79, 0x4B39, { 0xA8, 0xD0, 0xE1, 0xD4, 0x2D, 0xE1, 0xD5, 0xF3 } }, 26 };
 
 #ifdef OS_WIN_STORE
-const WCHAR AppUserModelIdBase[] = L"KiteGrams.KiteGramsDesktop.Store";
+const WCHAR AppUserModelIdBase[] = L"KlifGram.KlifGramDesktop.Store";
 #else // OS_WIN_STORE
-const WCHAR AppUserModelIdBase[] = L"KiteGrams.KiteGramsDesktop";
+const WCHAR AppUserModelIdBase[] = L"KlifGram.KlifGramDesktop";
 #endif // OS_WIN_STORE
 
 [[nodiscard]] QString PinnedIconsPath() {
@@ -213,7 +213,7 @@ void CleanupShortcut() {
 		return;
 	}
 
-	QString path = systemShortcutPath() + u"KiteGrams.lnk"_q;
+	QString path = systemShortcutPath() + u"KlifGram.lnk"_q;
 	std::wstring p = QDir::toNativeSeparators(path).toStdWString();
 
 	DWORD attributes = GetFileAttributes(p.c_str());
@@ -345,10 +345,10 @@ bool checkInstalled(QString path = {}) {
 		}
 	}
 
-	// KiteGrams: единственный ярлык, который нас интересует, — наш.
+	// KlifGram: единственный ярлык, который нас интересует, — наш.
 	// Наследные пути официального Telegram намеренно не проверяются:
 	// чужой установленный клиент не должен считаться нашей установкой.
-	const auto installed = u"KiteGrams Desktop/KiteGrams.lnk"_q;
+	const auto installed = u"KlifGram Desktop/KlifGram.lnk"_q;
 	return validateShortcutAt(path + installed);
 }
 
@@ -359,7 +359,7 @@ bool ValidateShortcut() {
 	}
 
 	if (cAlphaVersion()) {
-		path += u"KiteGramsAlpha.lnk"_q;
+		path += u"KlifGramAlpha.lnk"_q;
 		if (validateShortcutAt(path)) {
 			return true;
 		}
@@ -368,7 +368,7 @@ bool ValidateShortcut() {
 			return true;
 		}
 
-		path += u"KiteGrams.lnk"_q;
+		path += u"KlifGram.lnk"_q;
 		if (validateShortcutAt(path)) {
 			return true;
 		}

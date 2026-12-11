@@ -1,6 +1,6 @@
-# KiteGrams Desktop — конвейер сборки
+# KlifGram Desktop — конвейер сборки
 
-Сборка ПК-клиента KiteGrams (Windows x64) через GitHub Actions.
+Сборка ПК-клиента KlifGram (Windows x64) через GitHub Actions.
 
 Клиент — форк `iamxvbaba/gramsrv-tdesktop` (это форк официального
 `telegramdesktop/tdesktop` 7.3.1, подогнанный под наш серверный стек
@@ -9,7 +9,7 @@ gramsrv/telesrv). Собирается на `windows-2022` из закреплё
 
 ## Что даёт сборка
 
-`KiteGrams-portable-win64.zip` — переносимая сборка: `KiteGrams.exe` плюс
+`KlifGram-portable-win64.zip` — переносимая сборка: `KlifGram.exe` плюс
 `modules/x64/d3d/d3dcompiler_47.dll`. Qt и остальные библиотеки слинкованы
 статически, поэтому больше ничего не нужно: распаковал — запустил.
 
@@ -22,11 +22,11 @@ gramsrv/telesrv). Собирается на `windows-2022` из закреплё
 
 | Что | Где | Значение |
 |---|---|---|
-| Адрес DC | `mtproto/mtproto_dc_options.cpp` | `2.26.81.165:2398`, все DC 1–5 |
+| Адрес DC | `mtproto/mtproto_dc_options.cpp` | `2.26.81.72:2398`, все DC 1–5 |
 | Публичный RSA-ключ сервера | там же | подставляется на сборке из `/owpengram/server-info` |
-| Имя приложения | `core/version.h` | `KiteGrams Desktop` |
-| Имя exe | `Telegram/CMakeLists.txt` | `KiteGrams.exe` |
-| AppUserModelID | `platform/win/windows_app_user_model_id.cpp` | `KiteGrams.KiteGramsDesktop` |
+| Имя приложения | `core/version.h` | `KlifGram Desktop` |
+| Имя exe | `Telegram/CMakeLists.txt` | `KlifGram.exe` |
+| AppUserModelID | `platform/win/windows_app_user_model_id.cpp` | `KlifGram.KlifGramDesktop` |
 | Автообновление | флаг CMake | выключено (`DESKTOP_APP_DISABLE_AUTOUPDATE=ON`) |
 
 Автообновление выключено намеренно. TDesktop берёт адрес обновлений из
@@ -70,7 +70,7 @@ python scripts/set_server_key.py \
 
 ## Запуск
 
-Actions → **Build KiteGrams desktop** → Run workflow. Прогон идёт ~2–3 часа:
+Actions → **Build KlifGram desktop** → Run workflow. Прогон идёт ~2–3 часа:
 стадия `Libraries` (32 библиотеки + Qt из исходников) занимает около 40 минут на
 холодном кэше, дальше сама сборка. Кэши `ThirdParty`, `Libraries` и `Qt`
 переживают прогоны, поэтому повторные сборки заметно быстрее.
@@ -81,7 +81,7 @@ Actions → **Build KiteGrams desktop** → Run workflow. Прогон идёт 
 
 ## Проверки в конце сборки
 
-* `scan_exe.py` — в exe есть `KiteGrams` и `2.26.81.165`, нет `149.154.*`,
+* `scan_exe.py` — в exe есть `KlifGram` и `2.26.81.72`, нет `149.154.*`,
   `td.telegram.org` и AUMID официального Telegram;
 * `set_server_key.py --check` — ключ в exe совпадает с тем, что отдаёт сервер;
 * шаг `Verify branding` до сборки — те же проверки по исходникам, чтобы не

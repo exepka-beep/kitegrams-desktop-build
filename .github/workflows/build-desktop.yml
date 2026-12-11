@@ -1,6 +1,6 @@
-name: Build KiteGrams desktop
+name: Build KlifGram desktop
 
-# Сборка ПК-клиента KiteGrams (Windows x64) на базе `iamxvbaba/gramsrv-tdesktop`.
+# Сборка ПК-клиента KlifGram (Windows x64) на базе `iamxvbaba/gramsrv-tdesktop`.
 #
 # Почему эта база, а не форк owpenGram
 # ------------------------------------
@@ -32,7 +32,7 @@ name: Build KiteGrams desktop
 #
 # Почему `DESKTOP_APP_DISABLE_AUTOUPDATE=ON`
 # ------------------------------------------
-# Это и есть ответ на «чтобы запускался всегда KiteGrams, а не обычный
+# Это и есть ответ на «чтобы запускался всегда KlifGram, а не обычный
 # Telegram». TDesktop берёт адрес автообновления из `help.getConfig`
 # (`autoupdate_url_prefix`), а если сервер его не прислал — из
 # `storage/localstorage.cpp`, где по умолчанию стоит `https://td.telegram.org`.
@@ -72,8 +72,8 @@ env:
 
   # Наш сервер. Ключ тянется с /owpengram/server-info (его отдаёт сам telesrv на
   # MTProto-порту), адрес DC — из overlay.
-  SERVER_INFO_URL: "http://2.26.81.165:2398/owpengram/server-info"
-  APP_SERVER_HOST: "2.26.81.165"
+  SERVER_INFO_URL: "http://2.26.81.72:2398/owpengram/server-info"
+  APP_SERVER_HOST: "2.26.81.72"
   APP_SERVER_PORT: "2398"
 
   PREPARE_PATH: "Telegram/build/prepare/prepare.py"
@@ -87,7 +87,7 @@ env:
 
   # Креды приложения. Это публичные тестовые креды tdesktop
   # (`TDESKTOP_API_TEST` в `Telegram/cmake/telegram_options.cmake`); своего
-  # приложения у KiteGrams нет. С ними сервер работает: он не сверяет api_id.
+  # приложения у KlifGram нет. С ними сервер работает: он не сверяет api_id.
   APP_API_ID: "17349"
   APP_API_HASH: "344583e45741c457fe1862106095a5eb"
 
@@ -140,7 +140,7 @@ jobs:
           submodules: recursive
           path: ${{ env.TBUILD }}\${{ env.REPO_NAME }}
 
-      - name: Apply the KiteGrams overlay.
+      - name: Apply the KlifGram overlay.
         shell: bash
         run: |
           set -euo pipefail
@@ -168,7 +168,7 @@ jobs:
           set -euo pipefail
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_balance.py "$SRC"
-          grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
+          grep -q 'KlifGram: wallet.getState is the balance authority' "$SRC"
 
       - name: Skip toncenter fee preview for ledger transfers.
         shell: bash
@@ -176,7 +176,7 @@ jobs:
           set -euo pipefail
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_zero_fee.py "$SRC"
-          grep -q 'KiteGrams: telesrv debits its internal ledger' "$SRC"
+          grep -q 'KlifGram: telesrv debits its internal ledger' "$SRC"
 
       - name: Enable wallet-card NFT stickers.
         shell: bash
@@ -196,7 +196,7 @@ jobs:
             "$PATCHES/wallet-engine-custodial.patch"
           cp "$GITHUB_WORKSPACE/scripts/patch_wallet_custodial.py" \
             "$PATCHES/patch_wallet_custodial.py"
-          grep -q 'KiteGrams: custodial wallets have no BIP39' \
+          grep -q 'KlifGram: custodial wallets have no BIP39' \
             "$PATCHES/patch_wallet_custodial.py"
 
       - name: Move unique gifts into the in-app wallet.
@@ -213,8 +213,8 @@ jobs:
           set -euo pipefail
           # Ключ создаётся при первом старте сервера и в репозитории лежать не
           # может: собрать клиент с чужим ключом хуже, чем не собрать вовсе.
-          python scripts/bake_server_key.py \
-            --url "$SERVER_INFO_URL" --out server-rsa-public.pem
+          cp config/server-rsa-public.pem server-rsa-public.pem
+          head -n 2 server-rsa-public.pem
 
       - name: Bake the key into the client.
         shell: bash
@@ -246,9 +246,9 @@ jobs:
             fi
           }
 
-          want "имя приложения"          "$VERSION" 'AppName = "KiteGrams Desktop"'      "есть"
-          want "имя exe"                 "$CML"     'set\(output_name "KiteGrams"\)'      "есть"
-          want "AUMID"                   "$AUMID"   'KiteGrams\.KiteGramsDesktop'         "есть"
+          want "имя приложения"          "$VERSION" 'AppName = "KlifGram Desktop"'      "есть"
+          want "имя exe"                 "$CML"     'set\(output_name "KlifGram"\)'      "есть"
+          want "AUMID"                   "$AUMID"   'KlifGram\.KlifGramDesktop'         "есть"
           want "наш адрес DC"            "$DCOPT"   "\"$APP_SERVER_HOST\", $APP_SERVER_PORT" "есть"
           want "нет адресов Telegram"    "$DCOPT"   '149\.154\.1[0-9][0-9]\.'             "нет"
           want "нет автообновления с td.telegram.org" \
@@ -553,7 +553,7 @@ jobs:
           submodules: recursive
           path: ${{ env.TBUILD }}\${{ env.REPO_NAME }}
 
-      - name: Apply the KiteGrams overlay.
+      - name: Apply the KlifGram overlay.
         shell: bash
         run: |
           set -euo pipefail
@@ -581,7 +581,7 @@ jobs:
           set -euo pipefail
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_balance.py "$SRC"
-          grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
+          grep -q 'KlifGram: wallet.getState is the balance authority' "$SRC"
 
       - name: Skip toncenter fee preview for ledger transfers.
         shell: bash
@@ -589,7 +589,7 @@ jobs:
           set -euo pipefail
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_zero_fee.py "$SRC"
-          grep -q 'KiteGrams: telesrv debits its internal ledger' "$SRC"
+          grep -q 'KlifGram: telesrv debits its internal ledger' "$SRC"
 
       - name: Enable wallet-card NFT stickers.
         shell: bash
@@ -609,7 +609,7 @@ jobs:
             "$PATCHES/wallet-engine-custodial.patch"
           cp "$GITHUB_WORKSPACE/scripts/patch_wallet_custodial.py" \
             "$PATCHES/patch_wallet_custodial.py"
-          grep -q 'KiteGrams: custodial wallets have no BIP39' \
+          grep -q 'KlifGram: custodial wallets have no BIP39' \
             "$PATCHES/patch_wallet_custodial.py"
 
       - name: Move unique gifts into the in-app wallet.
@@ -626,8 +626,8 @@ jobs:
           set -euo pipefail
           # Ключ создаётся при первом старте сервера и в репозитории лежать не
           # может: собрать клиент с чужим ключом хуже, чем не собрать вовсе.
-          python scripts/bake_server_key.py \
-            --url "$SERVER_INFO_URL" --out server-rsa-public.pem
+          cp config/server-rsa-public.pem server-rsa-public.pem
+          head -n 2 server-rsa-public.pem
 
       - name: Bake the key into the client.
         shell: bash
@@ -659,9 +659,9 @@ jobs:
             fi
           }
 
-          want "имя приложения"          "$VERSION" 'AppName = "KiteGrams Desktop"'      "есть"
-          want "имя exe"                 "$CML"     'set\(output_name "KiteGrams"\)'      "есть"
-          want "AUMID"                   "$AUMID"   'KiteGrams\.KiteGramsDesktop'         "есть"
+          want "имя приложения"          "$VERSION" 'AppName = "KlifGram Desktop"'      "есть"
+          want "имя exe"                 "$CML"     'set\(output_name "KlifGram"\)'      "есть"
+          want "AUMID"                   "$AUMID"   'KlifGram\.KlifGramDesktop'         "есть"
           want "наш адрес DC"            "$DCOPT"   "\"$APP_SERVER_HOST\", $APP_SERVER_PORT" "есть"
           want "нет адресов Telegram"    "$DCOPT"   '149\.154\.1[0-9][0-9]\.'             "нет"
           want "нет автообновления с td.telegram.org" \
@@ -947,18 +947,18 @@ jobs:
 
       - name: Locate the exe.
         # Имя exe задаёт `output_name` в `Telegram/CMakeLists.txt`; overlay
-        # меняет его на KiteGrams. Ищем оба варианта, чтобы при откате overlay
+        # меняет его на KlifGram. Ищем оба варианта, чтобы при откате overlay
         # шаг не потерял уже собранный exe.
         shell: bash
         run: |
           set -euo pipefail
           OUT="$TBUILD/$REPO_NAME/out/${{ inputs.build_type }}"
-          EXE=$(find "$OUT" -maxdepth 2 -name 'KiteGrams.exe' -print -quit || true)
+          EXE=$(find "$OUT" -maxdepth 2 -name 'KlifGram.exe' -print -quit || true)
           if [ -z "$EXE" ]; then
             EXE=$(find "$OUT" -maxdepth 2 -name 'Telegram.exe' -print -quit || true)
           fi
           if [ -z "$EXE" ]; then
-            echo "FAIL: не нашёл KiteGrams.exe в $OUT" >&2
+            echo "FAIL: не нашёл KlifGram.exe в $OUT" >&2
             ls -la "$OUT" 2>/dev/null | head -30 >&2
             exit 1
           fi
@@ -974,7 +974,7 @@ jobs:
           python scripts/scan_exe.py "$EXE" \
             --absent 149.154. --absent td.telegram.org \
             --absent "Telegram.TelegramDesktop" \
-            --present KiteGrams --present "$APP_SERVER_HOST" \
+            --present KlifGram --present "$APP_SERVER_HOST" \
             --info Telegram
 
       - name: Package the portable build.
@@ -990,13 +990,13 @@ jobs:
         run: |
           set -uo pipefail
           [ -n "${EXE:-}" ] && [ -f "$EXE" ] || { echo "exe не собран"; exit 0; }
-          mkdir -p artifact/KiteGrams/modules/x64/d3d
+          mkdir -p artifact/KlifGram/modules/x64/d3d
 
-          cp "$EXE" artifact/KiteGrams/KiteGrams.exe
+          cp "$EXE" artifact/KlifGram/KlifGram.exe
 
           D3D=$(find "$OUTDIR/modules" -name 'd3dcompiler_47.dll' -print -quit 2>/dev/null || true)
           if [ -n "$D3D" ]; then
-            cp "$D3D" artifact/KiteGrams/modules/x64/d3d/d3dcompiler_47.dll
+            cp "$D3D" artifact/KlifGram/modules/x64/d3d/d3dcompiler_47.dll
             echo "d3dcompiler_47.dll: $D3D"
           else
             echo "ВНИМАНИЕ: d3dcompiler_47.dll не найден — ANGLE может не запуститься." >&2
@@ -1017,8 +1017,8 @@ jobs:
           echo "7z: $SEVENZ"
 
           ( cd artifact \
-            && "$SEVENZ" a -mx9 KiteGrams-portable-win64.zip KiteGrams > /dev/null \
-            && "$SEVENZ" t KiteGrams-portable-win64.zip > /dev/null \
+            && "$SEVENZ" a -mx9 KlifGram-portable-win64.zip KlifGram > /dev/null \
+            && "$SEVENZ" t KlifGram-portable-win64.zip > /dev/null \
             && ls -la )
 
       - name: Collect artifacts.
@@ -1027,14 +1027,14 @@ jobs:
         shell: bash
         run: |
           set -uo pipefail
-          ( cd artifact && sha256sum KiteGrams-portable-win64.zip KiteGrams/KiteGrams.exe \
+          ( cd artifact && sha256sum KlifGram-portable-win64.zip KlifGram/KlifGram.exe \
               > SHA256SUMS.txt && cat SHA256SUMS.txt ) || true
 
       - name: Upload the build.
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: KiteGrams-desktop-${{ inputs.build_type }}-x64
+          name: KlifGram-desktop-${{ inputs.build_type }}-x64
           path: artifact\
           retention-days: 30
           if-no-files-found: warn

@@ -40,7 +40,7 @@ FIRST_OLD = """\tsession->api().request(
 \t\t\tMTP_inputCheckPasswordEmpty())
 \t).fail([=](const MTP::Error &error) {
 """
-FIRST_NEW = """\t// KiteGrams: ask the server to move the gift into the in-app wallet.
+FIRST_NEW = """\t// KlifGram: ask the server to move the gift into the in-app wallet.
 \t// An empty tmp_password makes it issue the cloud-password challenge.
 \tsession->api().request(
 \t\tMTPpayments_WithdrawStarGift(

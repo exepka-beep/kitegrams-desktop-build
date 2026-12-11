@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Keep KiteGrams' internal ledger balance authoritative on desktop.
+"""Keep KlifGram' internal ledger balance authoritative on desktop.
 
 The upstream wallet engine refreshes the account from toncenter and writes the
-on-chain balance into Session::_balanceNano. KiteGrams GRAMs live in telesrv's
+on-chain balance into Session::_balanceNano. KlifGram GRAMs live in telesrv's
 ledger, so that chain balance is zero and overwrites wallet.getState. The
 engine may still use toncenter for fee preview and emulation; only the balance
 shown and checked by the send flow must remain the ledger value.
@@ -17,7 +17,7 @@ OLD = """\t_engineStatus = mapped;
 
 NEW = """\t_engineStatus = mapped;
 \t_engineRefreshedAt = crl::now();
-\t// KiteGrams: wallet.getState is the balance authority. The engine refresh
+\t// KlifGram: wallet.getState is the balance authority. The engine refresh
 \t// above reads toncenter, where these internal-ledger addresses have no
 \t// on-chain coins, so copying that value here used to replace the real
 \t// balance with zero. Keep the ledger value for display and send checks.
@@ -30,7 +30,7 @@ def main() -> None:
         raise SystemExit("usage: patch_wallet_balance.py <wallet_session.cpp>")
     path = Path(sys.argv[1])
     text = path.read_text(encoding="utf-8")
-    if "KiteGrams: wallet.getState is the balance authority" in text:
+    if "KlifGram: wallet.getState is the balance authority" in text:
         print("wallet balance patch already applied")
         return
     count = text.count(OLD)
