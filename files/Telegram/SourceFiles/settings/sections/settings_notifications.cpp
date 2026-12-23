@@ -16,6 +16,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/platform/base_platform_info.h"
 #include "boxes/ringtones_box.h"
 #include "core/application.h"
+#include "core/kite_snow_settings.h"
 #include "core/version.h"
 #include "data/data_chat_filters.h"
 #include "data/data_session.h"
@@ -1643,6 +1644,20 @@ rpl::producer<QString> Notifications::title() {
 
 void Notifications::setupContent() {
 	const auto content = Ui::CreateChild<Ui::VerticalLayout>(this);
+    Ui::AddSubsectionTitle(content, rpl::single(QString::fromUtf8("Снежинки KiteGrams")));
+    const auto addSnowToggle = [&](const char *label, bool KiteSnowSettings::Options::*field) {
+        const auto button = content->add(object_ptr<Ui::SettingsButton>(
+            content,
+            rpl::single(QString::fromUtf8(label)),
+            st::settingsButtonNoIcon
+        ))->toggleOn(rpl::single(KiteSnowSettings::Current().*field));
+        button->toggledChanges() | rpl::on_next([=](bool enabled) {
+            KiteSnowSettings::Set(field, enabled);
+        }, button->lifetime());
+    };
+    addSnowToggle("Показывать снежинки", &KiteSnowSettings::Options::enabled);
+    addSnowToggle("Больше снежинок", &KiteSnowSettings::Options::dense);
+    addSnowToggle("Медленное падение", &KiteSnowSettings::Options::slow);
 	build(content, kNotificationsSection);
 	Ui::ResizeFitChild(this, content);
 }

@@ -70,8 +70,8 @@ env:
   UPSTREAM_REPO: iamxvbaba/gramsrv-tdesktop
   UPSTREAM_REF: 270f160c6e5289a33a75b4e1290103fc1cecdd60
 
-  # Наш сервер. Ключ тянется с /owpengram/server-info (его отдаёт сам telesrv на
-  # MTProto-порту), адрес DC — из overlay.
+  # Наш сервер. Публичный ключ лежит в config/ и совпадает с приватным ключом
+  # в томе server_state (kitegrams/keys/server_rsa.pem); адрес DC — из overlay.
   SERVER_INFO_URL: "http://2.26.81.165:2398/owpengram/server-info"
   APP_SERVER_HOST: "2.26.81.165"
   APP_SERVER_PORT: "2398"
@@ -96,10 +96,11 @@ jobs:
   libraries:
     name: Windows x64 — Libraries (warm the cache)
     runs-on: windows-2022
-    # Холодная стадия Libraries ~150 минут. Джоба существует, чтобы кэш
-    # вообще смог сохраниться: пост-шаг actions/cache пишет кэш только у
-    # успешной джобы.
-    timeout-minutes: 240
+    # Холодная стадия Libraries у KiteGrams 13.1.1 уходит больше чем на 4 часа:
+    # на 3 ч 58 мин ран был у tg_owt [1281/1380] и был убит таймаутом. Джоба
+    # существует, чтобы кэш вообще смог сохраниться: пост-шаг actions/cache
+    # пишет кэш только у успешной джобы. 360 — максимум GitHub для одной джобы.
+    timeout-minutes: 360
 
     defaults:
       run:
@@ -162,6 +163,17 @@ jobs:
             exit 1
           fi
 
+      - name: Add KiteGrams snowfall overlay.
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME"
+          python scripts/patch_snowfall.py "$SRC"
+          grep -q 'new KiteSnowfall(bodyWidget())' \
+            "$SRC/Telegram/SourceFiles/mainwindow.cpp"
+          grep -q 'void raiseSnowfall();' \
+            "$SRC/Telegram/SourceFiles/mainwindow.h"
+
       - name: Keep the internal ledger balance authoritative.
         shell: bash
         run: |
@@ -169,14 +181,6 @@ jobs:
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
-
-      - name: Skip toncenter fee preview for ledger transfers.
-        shell: bash
-        run: |
-          set -euo pipefail
-          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
-          python scripts/patch_wallet_zero_fee.py "$SRC"
-          grep -q 'KiteGrams: telesrv debits its internal ledger' "$SRC"
 
       - name: Enable wallet-card NFT stickers.
         shell: bash
@@ -186,18 +190,21 @@ jobs:
           grep -q 'wallet.setCardStickers' \
             "$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/mtproto/scheme/api.tl"
 
-      - name: Provide the custodial wallet-engine patch.
+      - name: Prepare wallet-engine dependency pins.
         shell: bash
         run: |
           set -euo pipefail
-          PATCHES="$LibrariesPath/patches"
+          # prepare.py's very first stage (`Libraries/patches`) deletes and
+          # re-clones `$LibrariesPath/patches` on a cold cache. Storing our
+          # files there worked only while that stage was SKIPPING. Keep them
+          # in a sibling of Libraries/ that prepare.py never manages. The
+          # dependency glob is anchored at Libraries/win64 and uses ../../
+          # while the applier command runs one level deeper and uses ../../../.
+          PATCHES="$TBUILD/kitegrams-patches"
           mkdir -p "$PATCHES"
-          cp "$GITHUB_WORKSPACE/patches/wallet-engine-custodial.patch" \
-            "$PATCHES/wallet-engine-custodial.patch"
           cp "$GITHUB_WORKSPACE/scripts/patch_wallet_custodial.py" \
             "$PATCHES/patch_wallet_custodial.py"
-          grep -q 'KiteGrams: custodial wallets have no BIP39' \
-            "$PATCHES/patch_wallet_custodial.py"
+          ls -la "$PATCHES"
 
       - name: Move unique gifts into the in-app wallet.
         shell: bash
@@ -207,14 +214,26 @@ jobs:
           grep -q 'MTPpayments_WithdrawStarGift' \
             "$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/boxes/transfer_gift_box.cpp"
 
-      - name: Fetch the server RSA key.
+      - name: Enable authorized GRAM transfers, wallet collections and profile balance.
         shell: bash
         run: |
           set -euo pipefail
-          # Ключ создаётся при первом старте сервера и в репозитории лежать не
-          # может: собрать клиент с чужим ключом хуже, чем не собрать вовсе.
-          python scripts/bake_server_key.py \
-            --url "$SERVER_INFO_URL" --out server-rsa-public.pem
+          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME"
+          PATCH="$GITHUB_WORKSPACE/patches/desktop-wallet-layer232.patch"
+          git -C "$SRC" apply --check "$PATCH"
+          git -C "$SRC" apply "$PATCH"
+          grep -q 'LAYER 232' "$SRC/Telegram/SourceFiles/mtproto/scheme/api.tl"
+
+      - name: Use the KiteGrams server RSA key.
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Ключ создаётся при первом старте сервера. Здесь лежит его публичная
+          # часть, снятая с рабочего сервера: собрать клиент с чужим ключом
+          # хуже, чем не собрать вовсе. (Endpoint /owpengram/server-info на
+          # KiteGrams не отвечает, поэтому качаем ключ из config/.)
+          cp config/server-rsa-public.pem server-rsa-public.pem
+          head -n 2 server-rsa-public.pem
 
       - name: Bake the key into the client.
         shell: bash
@@ -249,6 +268,8 @@ jobs:
           want "имя приложения"          "$VERSION" 'AppName = "KiteGrams Desktop"'      "есть"
           want "имя exe"                 "$CML"     'set\(output_name "KiteGrams"\)'      "есть"
           want "AUMID"                   "$AUMID"   'KiteGrams\.KiteGramsDesktop'         "есть"
+          want "снежинки"                "$SRC/Telegram/SourceFiles/mainwindow.cpp" \
+                                                   'new KiteSnowfall'                    "есть"
           want "наш адрес DC"            "$DCOPT"   "\"$APP_SERVER_HOST\", $APP_SERVER_PORT" "есть"
           want "нет адресов Telegram"    "$DCOPT"   '149\.154\.1[0-9][0-9]\.'             "нет"
           want "нет автообновления с td.telegram.org" \
@@ -300,7 +321,12 @@ jobs:
             echo "FAIL: -force-debug-info остался в prepare.py" >&2
             exit 1
           fi
-          echo "Qt собирается без debug info."
+          # Fail fast instead of two hours into Libraries: the patch must be
+          # referenced from a directory the `patches` stage does not delete.
+          grep -qF '../../kitegrams-patches/patch_wallet_custodial.py' "$PREP"
+          grep -qF 'python ../../../kitegrams-patches/patch_wallet_custodial.py .' "$PREP"
+          test -s "$TBUILD/kitegrams-patches/patch_wallet_custodial.py"
+          echo "Qt: debug information disabled; wallet dependency helper verified."
 
       - name: First set up.
         shell: bash
@@ -575,6 +601,17 @@ jobs:
             exit 1
           fi
 
+      - name: Add KiteGrams snowfall overlay.
+        shell: bash
+        run: |
+          set -euo pipefail
+          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME"
+          python scripts/patch_snowfall.py "$SRC"
+          grep -q 'new KiteSnowfall(bodyWidget())' \
+            "$SRC/Telegram/SourceFiles/mainwindow.cpp"
+          grep -q 'void raiseSnowfall();' \
+            "$SRC/Telegram/SourceFiles/mainwindow.h"
+
       - name: Keep the internal ledger balance authoritative.
         shell: bash
         run: |
@@ -582,14 +619,6 @@ jobs:
           SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
           python scripts/patch_wallet_balance.py "$SRC"
           grep -q 'KiteGrams: wallet.getState is the balance authority' "$SRC"
-
-      - name: Skip toncenter fee preview for ledger transfers.
-        shell: bash
-        run: |
-          set -euo pipefail
-          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/wallet/wallet_session.cpp"
-          python scripts/patch_wallet_zero_fee.py "$SRC"
-          grep -q 'KiteGrams: telesrv debits its internal ledger' "$SRC"
 
       - name: Enable wallet-card NFT stickers.
         shell: bash
@@ -599,18 +628,21 @@ jobs:
           grep -q 'wallet.setCardStickers' \
             "$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/mtproto/scheme/api.tl"
 
-      - name: Provide the custodial wallet-engine patch.
+      - name: Prepare wallet-engine dependency pins.
         shell: bash
         run: |
           set -euo pipefail
-          PATCHES="$LibrariesPath/patches"
+          # prepare.py's very first stage (`Libraries/patches`) deletes and
+          # re-clones `$LibrariesPath/patches` on a cold cache. Storing our
+          # files there worked only while that stage was SKIPPING. Keep them
+          # in a sibling of Libraries/ that prepare.py never manages. The
+          # dependency glob is anchored at Libraries/win64 and uses ../../
+          # while the applier command runs one level deeper and uses ../../../.
+          PATCHES="$TBUILD/kitegrams-patches"
           mkdir -p "$PATCHES"
-          cp "$GITHUB_WORKSPACE/patches/wallet-engine-custodial.patch" \
-            "$PATCHES/wallet-engine-custodial.patch"
           cp "$GITHUB_WORKSPACE/scripts/patch_wallet_custodial.py" \
             "$PATCHES/patch_wallet_custodial.py"
-          grep -q 'KiteGrams: custodial wallets have no BIP39' \
-            "$PATCHES/patch_wallet_custodial.py"
+          ls -la "$PATCHES"
 
       - name: Move unique gifts into the in-app wallet.
         shell: bash
@@ -620,14 +652,26 @@ jobs:
           grep -q 'MTPpayments_WithdrawStarGift' \
             "$GITHUB_WORKSPACE/TBuild/$REPO_NAME/Telegram/SourceFiles/boxes/transfer_gift_box.cpp"
 
-      - name: Fetch the server RSA key.
+      - name: Enable authorized GRAM transfers, wallet collections and profile balance.
         shell: bash
         run: |
           set -euo pipefail
-          # Ключ создаётся при первом старте сервера и в репозитории лежать не
-          # может: собрать клиент с чужим ключом хуже, чем не собрать вовсе.
-          python scripts/bake_server_key.py \
-            --url "$SERVER_INFO_URL" --out server-rsa-public.pem
+          SRC="$GITHUB_WORKSPACE/TBuild/$REPO_NAME"
+          PATCH="$GITHUB_WORKSPACE/patches/desktop-wallet-layer232.patch"
+          git -C "$SRC" apply --check "$PATCH"
+          git -C "$SRC" apply "$PATCH"
+          grep -q 'LAYER 232' "$SRC/Telegram/SourceFiles/mtproto/scheme/api.tl"
+
+      - name: Use the KiteGrams server RSA key.
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Ключ создаётся при первом старте сервера. Здесь лежит его публичная
+          # часть, снятая с рабочего сервера: собрать клиент с чужим ключом
+          # хуже, чем не собрать вовсе. (Endpoint /owpengram/server-info на
+          # KiteGrams не отвечает, поэтому качаем ключ из config/.)
+          cp config/server-rsa-public.pem server-rsa-public.pem
+          head -n 2 server-rsa-public.pem
 
       - name: Bake the key into the client.
         shell: bash
@@ -662,6 +706,8 @@ jobs:
           want "имя приложения"          "$VERSION" 'AppName = "KiteGrams Desktop"'      "есть"
           want "имя exe"                 "$CML"     'set\(output_name "KiteGrams"\)'      "есть"
           want "AUMID"                   "$AUMID"   'KiteGrams\.KiteGramsDesktop'         "есть"
+          want "снежинки"                "$SRC/Telegram/SourceFiles/mainwindow.cpp" \
+                                                   'new KiteSnowfall'                    "есть"
           want "наш адрес DC"            "$DCOPT"   "\"$APP_SERVER_HOST\", $APP_SERVER_PORT" "есть"
           want "нет адресов Telegram"    "$DCOPT"   '149\.154\.1[0-9][0-9]\.'             "нет"
           want "нет автообновления с td.telegram.org" \
@@ -713,7 +759,12 @@ jobs:
             echo "FAIL: -force-debug-info остался в prepare.py" >&2
             exit 1
           fi
-          echo "Qt собирается без debug info."
+          # Fail fast instead of two hours into Libraries: the patch must be
+          # referenced from a directory the `patches` stage does not delete.
+          grep -qF '../../kitegrams-patches/patch_wallet_custodial.py' "$PREP"
+          grep -qF 'python ../../../kitegrams-patches/patch_wallet_custodial.py .' "$PREP"
+          test -s "$TBUILD/kitegrams-patches/patch_wallet_custodial.py"
+          echo "Qt: debug information disabled; wallet dependency helper verified."
 
       - name: First set up.
         shell: bash
@@ -929,21 +980,63 @@ jobs:
             -D DESKTOP_APP_DISABLE_AUTOUPDATE=ON ^
             -D DESKTOP_APP_DISABLE_CRASH_REPORTS=ON
 
-      - name: Build.
-        # Параллелизм — входной параметр. По умолчанию 1: даже два одновременно
-        # компилируемых файла (qrc_emoji_*.cpp или обычные SourceFiles) упираются
-        # в `error C1060: compiler is out of heap space` на 16 ГБ раннере.
-        # C1060 ("compiler is out of heap space") на 16 ГБ раннере при полном
-        # пересборе: правка api.tl инвалидирует ВСЕ сгенерированные MTP-файлы,
-        # и несколько cl.exe одновременно съедают всю память. Меры:
-        #   /Zm2000 — резерв под precompiled headers (было /Zm1000, не хватило);
-        #   /bigobj — больше секций в .obj для тяжёлых шаблонных TU;
-        #   CL_MPCount=1 — один cl.exe внутри проекта, даже если cmake просит
-        #     --parallel >1 (--parallel 1 уже стоит по умолчанию).
+      - name: Check disk and commit headroom
+        id: memory
+        shell: pwsh
         run: |
-          set CL=/Zm2000 /bigobj
+          $mem = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+          $available = $mem.CommitLimit - $mem.CommittedBytes
+          $pages = @(Get-CimInstance Win32_PageFileUsage)
+          $pages | Format-Table Name,AllocatedBaseSize,CurrentUsage
+          $used = @($pages | ForEach-Object { $_.Name.Substring(0,2) })
+          $disks = @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3')
+          $disks | Format-Table DeviceID,FreeSpace,FileSystem
+          Write-Host "Initial commit headroom $([math]::Round($available/1GB,1)) GiB"
+          if ($available -lt 26GB) {
+            $disk = $disks | Where-Object {
+              $_.DeviceID -notin $used -and $_.FileSystem -eq 'NTFS' -and $_.FreeSpace -ge 18GB
+            } | Sort-Object FreeSpace -Descending | Select-Object -First 1
+            if ($disk) {
+              $size = [math]::Min(24.0, [math]::Floor($disk.FreeSpace / 1GB) - 6)
+              "drive=$($disk.DeviceID)" >> $env:GITHUB_OUTPUT
+              "size=${size}GB" >> $env:GITHUB_OUTPUT
+              Write-Host "Additional pagefile on $($disk.DeviceID) of ${size}GB"
+            } else {
+              Write-Warning "No unused paging volume. Using isolated single-process compilation."
+            }
+          }
+
+      - name: Reserve paging space on an unused runner volume
+        if: steps.memory.outputs.drive != ''
+        continue-on-error: true
+        uses: al-cheb/configure-pagefile-action@b158448acc98bbaeed7513afc5c84229405b33ad
+        with:
+          disk-root: ${{ steps.memory.outputs.drive }}
+          minimum-size: ${{ steps.memory.outputs.size }}
+          maximum-size: ${{ steps.memory.outputs.size }}
+
+      - name: Verify live Windows commit limit
+        shell: pwsh
+        run: |
+          for ($i=0; $i -lt 10; $i++) {
+            $mem = Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory
+            $available = $mem.CommitLimit - $mem.CommittedBytes
+            if ($available -ge 24GB) { break }
+            Start-Sleep -Seconds 2
+          }
+          Write-Host "Commit limit $([math]::Round($mem.CommitLimit/1GB,1)) GiB, headroom $([math]::Round($available/1GB,1)) GiB"
+          Get-CimInstance Win32_PageFileUsage | Format-Table Name,AllocatedBaseSize,CurrentUsage
+          if ($available -lt 24GB) { Write-Warning "Headroom below target. One compiler per source, one at a time." }
+          if ($available -lt 8GB) { throw "Insufficient memory even for a single compile task" }
+
+      - name: Build.
+        # Release each compiler process after one source file, including generated Qt resources.
+        run: |
+          set CL=/bigobj
           set CL_MPCount=1
-          cmake --build %TBUILD%\%REPO_NAME%\out --config ${{ inputs.build_type }} --parallel ${{ inputs.parallel }}
+          set UseMultiToolTask=true
+          set EnforceProcessCountAcrossBuilds=true
+          cmake --build %TBUILD%\%REPO_NAME%\out --config ${{ inputs.build_type }} --parallel ${{ inputs.parallel }} -- /p:PreferredToolArchitecture=x64 /p:CL_MPCount=1 /p:UseMultiToolTask=true /p:EnforceProcessCountAcrossBuilds=true
 
       - name: Locate the exe.
         # Имя exe задаёт `output_name` в `Telegram/CMakeLists.txt`; overlay

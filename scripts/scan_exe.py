@@ -1,4 +1,4 @@
-"""Проверить собранный ShapitoGram.exe на следы XTree Gram и наш бренд.
+"""Проверить собранный KiteGrams.exe на следы XTree Gram и наш бренд.
 
 Зачем отдельный скрипт, а не grep в воркфлоу
 -------------------------------------------
@@ -8,14 +8,14 @@
 
 Проверяем:
   * НЕ должно быть — `Xtreegram`, `XTree Gram`, `2.27.200.203`;
-  * должно быть — `ShapitoGram` и наш адрес сервера;
+  * должно быть — `KiteGrams` и наш адрес сервера;
   * `OwpenGram` — только справка: это имя каталога ресурсов
     (`Resources/OwpenGram/...`) в путях внутри бинарника, пользователю оно не
     показывается, а ломать из-за него сборку смысла нет.
 
 Использование
 -------------
-    scan_exe.py app.exe --absent Xtreegram --present ShapitoGram --present 1.2.3.4
+    scan_exe.py app.exe --absent Xtreegram --present KiteGrams --present 1.2.3.4
 """
 
 import argparse
